@@ -45,16 +45,6 @@ class _HomePageState extends State<HomePage> {
         'subtitle': 'Menengah',
         'icon': Icons.looks_3,
       },
-      {
-        'title': 'Level 4',
-        'subtitle': 'Lanjutan',
-        'icon': Icons.looks_4,
-      },
-      {
-        'title': 'Level 5',
-        'subtitle': 'Mahir',
-        'icon': Icons.looks_5,
-      },
     ];
 
     return Scaffold(
