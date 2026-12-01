@@ -1,21 +1,24 @@
+
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // =====================================================================
-// FILE TUNGGAL: learning_page.dart
-// Isi: 1) data materi  2) penyimpan progress  3) halaman UI
-// Butuh dependency: flutter_tts, shared_preferences
+// FILE: learning_page.dart
+// 3 LEVEL PEMBELAJARAN + 4 BAHASA + LATIHAN MATEMATIKA
+// Dependencies:
+// flutter_tts
+// shared_preferences
 // =====================================================================
 
-// ====================== 1) DATA MATERI ======================
+// ====================== 1. DATA MATERI ======================
 
-/// Satu materi belajar. [reading] = cara baca (romaji / romanisasi), opsional.
 class LearningItem {
   final String title;
   final String? reading;
   final String meaning;
+
   const LearningItem(this.title, this.meaning, {this.reading});
 }
 
@@ -24,6 +27,7 @@ class LanguageInfo {
   final String name;
   final String flag;
   final String ttsLocale;
+
   const LanguageInfo(this.code, this.name, this.flag, this.ttsLocale);
 }
 
@@ -32,6 +36,7 @@ class LevelInfo {
   final String title;
   final String subtitle;
   final IconData icon;
+
   const LevelInfo(this.number, this.title, this.subtitle, this.icon);
 }
 
@@ -43,31 +48,32 @@ class LearningData {
     LanguageInfo('fr', 'French', '🇫🇷', 'fr-FR'),
   ];
 
+  // HANYA 3 LEVEL
   static const levels = <LevelInfo>[
     LevelInfo(1, 'Dasar', 'Sapaan dan kata sopan', Icons.waving_hand),
     LevelInfo(2, 'Kosakata', 'Benda dan orang sehari-hari', Icons.menu_book),
-    LevelInfo(3, 'Ekspresi Harian', 'Ungkapan sehari-hari', Icons.chat_bubble),
-    LevelInfo(4, 'Kalimat Sederhana', 'Kalimat pendek lengkap', Icons.edit_note),
-    LevelInfo(5, 'Percakapan Lanjutan', 'Kalimat panjang dan sopan', Icons.forum),
+    LevelInfo(3, 'Ekspresi dan Kalimat',
+        'Ungkapan dan kalimat sederhana', Icons.chat_bubble),
   ];
 
   static int get levelCount => levels.length;
 
   static LanguageInfo language(String code) =>
-      languages.firstWhere((l) => l.code == code, orElse: () => languages.first);
+      languages.firstWhere((l) => l.code == code,
+          orElse: () => languages.first);
 
-  // Cache supaya teks tidak di-parse berulang kali.
   static final Map<String, List<LearningItem>> _cache = {};
 
   static List<LearningItem> items(String langCode, int level) {
     return _cache.putIfAbsent('$langCode-$level', () {
       final raw = _raw[langCode]![level - 1];
+
       return raw
           .split('\n')
           .where((l) => l.trim().isNotEmpty)
           .map((line) {
         final p = line.split('|').map((e) => e.trim()).toList();
-        // Format: "kata|arti"  atau  "kata|cara baca|arti"
+
         return p.length >= 3
             ? LearningItem(p[0], p[2], reading: p[1])
             : LearningItem(p[0], p[1]);
@@ -75,8 +81,6 @@ class LearningData {
     });
   }
 
-  // Satu bahasa = 5 string (Level 1..5). Tambah baris baru di string mana pun
-  // untuk menambah materi, progress otomatis menyesuaikan jumlahnya.
   static const Map<String, List<String>> _raw = {
     'en': _en,
     'ja': _ja,
@@ -84,7 +88,8 @@ class LearningData {
     'fr': _fr,
   };
 
-  // ============================ ENGLISH ============================
+  // ====================== ENGLISH ======================
+
   static const _en = <String>[
     '''
 Hello|Halo
@@ -121,8 +126,6 @@ Please repeat|Tolong ulangi
 How much is this?|Berapa harganya?
 Where is the bathroom?|Di mana kamar mandi?
 See you tomorrow|Sampai jumpa besok
-''',
-    '''
 I am a student|Saya seorang pelajar
 She is my mother|Dia ibu saya
 I like apples|Saya suka apel
@@ -133,22 +136,17 @@ He reads a book|Dia membaca buku
 My house is big|Rumah saya besar
 They are my friends|Mereka teman saya
 The sky is blue|Langit berwarna biru
-''',
-    '''
 Could you help me, please?|Bisakah Anda membantu saya?
-I have been studying English for two years|Saya sudah belajar bahasa Inggris selama dua tahun
-If it rains tomorrow, we will stay home|Jika besok hujan, kami akan tinggal di rumah
 I would like to order a coffee|Saya ingin memesan kopi
 Could you tell me how to get to the station?|Bisakah Anda memberi tahu cara ke stasiun?
 I am looking forward to meeting you|Saya menantikan pertemuan denganmu
-She told me that she was tired|Dia bilang kepada saya bahwa dia lelah
 What do you think about this idea?|Bagaimana pendapatmu tentang ide ini?
-I forgot my wallet at home|Saya lupa dompet saya di rumah
 Let us discuss this problem together|Mari kita bahas masalah ini bersama
 ''',
   ];
 
-  // ============================ JAPANESE ===========================
+  // ====================== JAPANESE ======================
+
   static const _ja = <String>[
     '''
 こんにちは|konnichiwa|Halo / Selamat siang
@@ -185,8 +183,6 @@ Let us discuss this problem together|Mari kita bahas masalah ini bersama
 これはいくらですか？|kore wa ikura desu ka?|Berapa harganya?
 トイレはどこですか？|toire wa doko desu ka?|Di mana kamar mandi?
 また明日|mata ashita|Sampai jumpa besok
-''',
-    '''
 私は学生です|watashi wa gakusei desu|Saya seorang pelajar
 彼女は私の母です|kanojo wa watashi no haha desu|Dia ibu saya
 りんごが好きです|ringo ga suki desu|Saya suka apel
@@ -197,22 +193,17 @@ Let us discuss this problem together|Mari kita bahas masalah ini bersama
 私の家は大きいです|watashi no ie wa ookii desu|Rumah saya besar
 彼らは私の友達です|karera wa watashi no tomodachi desu|Mereka teman saya
 空は青いです|sora wa aoi desu|Langit berwarna biru
-''',
-    '''
 手伝っていただけますか？|tetsudatte itadakemasu ka?|Bisakah Anda membantu saya?
-二年間日本語を勉強しています|ninenkan nihongo o benkyou shite imasu|Saya sudah belajar bahasa Jepang dua tahun
-明日雨が降ったら、家にいます|ashita ame ga futtara, ie ni imasu|Jika besok hujan, saya di rumah
 コーヒーを一つお願いします|koohii o hitotsu onegaishimasu|Saya mau pesan satu kopi
 駅への行き方を教えてください|eki e no ikikata o oshiete kudasai|Tolong beri tahu cara ke stasiun
 お会いできるのを楽しみにしています|oai dekiru no o tanoshimi ni shite imasu|Saya menantikan pertemuan denganmu
-彼女は疲れていると言いました|kanojo wa tsukarete iru to iimashita|Dia bilang bahwa dia lelah
 このアイデアについてどう思いますか？|kono aidea ni tsuite dou omoimasu ka?|Bagaimana pendapatmu tentang ide ini?
-家に財布を忘れました|ie ni saifu o wasuremashita|Saya lupa dompet di rumah
 一緒にこの問題を話し合いましょう|issho ni kono mondai o hanashiaimashou|Mari bahas masalah ini bersama
 ''',
   ];
 
-  // ============================ KOREAN =============================
+  // ====================== KOREAN ======================
+
   static const _ko = <String>[
     '''
 안녕하세요|annyeonghaseyo|Halo
@@ -243,14 +234,12 @@ Let us discuss this problem together|Mari kita bahas masalah ini bersama
 잘 지내요|jal jinaeyo|Saya baik-baik saja
 만나서 반갑습니다|mannaseo bangapseumnida|Senang bertemu denganmu
 이름이 뭐예요?|ireumi mwoyeyo?|Siapa namamu?
-어디에서 왔어요?|eodieseo wasseoyo?|Dari mana asalmu?
+어디에서 왔어요?|eodieseo wasseoyo|Dari mana asalmu?
 이해 못 했어요|ihae mot haesseoyo|Saya tidak mengerti
 다시 말해 주세요|dasi malhae juseyo|Tolong ulangi
-이거 얼마예요?|igeo eolmayeyo?|Berapa harganya?
-화장실이 어디예요?|hwajangsiri eodiyeyo?|Di mana kamar mandi?
+이거 얼마예요?|igeo eolmayeyo|Berapa harganya?
+화장실이 어디예요?|hwajangsiri eodiyeyo|Di mana kamar mandi?
 내일 봐요|naeil bwayo|Sampai jumpa besok
-''',
-    '''
 저는 학생입니다|jeoneun haksaengimnida|Saya seorang pelajar
 그녀는 제 어머니예요|geunyeoneun je eomeoniyeyo|Dia ibu saya
 저는 사과를 좋아해요|jeoneun sagwareul joahaeyo|Saya suka apel
@@ -261,22 +250,17 @@ Let us discuss this problem together|Mari kita bahas masalah ini bersama
 우리 집은 커요|uri jibeun keoyo|Rumah kami besar
 그들은 제 친구예요|geudeureun je chinguyeyo|Mereka teman saya
 하늘이 파래요|haneuri paraeyo|Langit berwarna biru
-''',
-    '''
 저를 도와주실 수 있어요?|jeoreul dowajusil su isseoyo?|Bisakah Anda membantu saya?
-이 년 동안 한국어를 공부했어요|i nyeon dongan hangugeoreul gongbuhaesseoyo|Saya sudah belajar bahasa Korea dua tahun
-내일 비가 오면 집에 있을 거예요|naeil biga omyeon jibe isseul geoyeyo|Jika besok hujan, saya di rumah
 커피 한 잔 주문할게요|keopi han jan jumunhalgeyo|Saya mau pesan satu kopi
 역에 어떻게 가는지 알려 주세요|yeoge eotteoke ganeunji allyeo juseyo|Tolong beri tahu cara ke stasiun
 만나기를 기대하고 있어요|mannagireul gidaehago isseoyo|Saya menantikan pertemuan denganmu
-그녀는 피곤하다고 말했어요|geunyeoneun pigonhadago malhaesseoyo|Dia bilang bahwa dia lelah
-이 아이디어에 대해 어떻게 생각해요?|i aidieoe daehae eotteoke saenggakhaeyo?|Bagaimana pendapatmu tentang ide ini?
-집에 지갑을 두고 왔어요|jibe jigabeul dugo wasseoyo|Dompet saya tertinggal di rumah
+이 아이디어에 대해 어떻게 생각해요?|i aidieoe daehae eotteoke saenggakhaeyo|Bagaimana pendapatmu tentang ide ini?
 같이 이 문제를 이야기해 봐요|gachi i munjereul iyagihae bwayo|Mari bahas masalah ini bersama
 ''',
   ];
 
-  // ============================ FRENCH =============================
+  // ====================== FRENCH ======================
+
   static const _fr = <String>[
     '''
 Bonjour|Halo / Selamat pagi
@@ -313,8 +297,6 @@ Répétez, s'il vous plaît|Tolong ulangi
 Combien ça coûte ?|Berapa harganya?
 Où sont les toilettes ?|Di mana kamar mandi?
 À demain|Sampai jumpa besok
-''',
-    '''
 Je suis étudiant|Saya seorang pelajar
 Elle est ma mère|Dia ibu saya
 J'aime les pommes|Saya suka apel
@@ -325,32 +307,27 @@ Il lit un livre|Dia membaca buku
 Ma maison est grande|Rumah saya besar
 Ils sont mes amis|Mereka teman saya
 Le ciel est bleu|Langit berwarna biru
-''',
-    '''
 Pourriez-vous m'aider, s'il vous plaît ?|Bisakah Anda membantu saya?
-J'étudie le français depuis deux ans|Saya sudah belajar bahasa Prancis dua tahun
-S'il pleut demain, nous resterons à la maison|Jika besok hujan, kami di rumah
 Je voudrais commander un café|Saya ingin memesan kopi
 Pouvez-vous m'indiquer le chemin de la gare ?|Bisakah Anda tunjukkan jalan ke stasiun?
 J'ai hâte de vous rencontrer|Saya menantikan bertemu denganmu
-Elle m'a dit qu'elle était fatiguée|Dia bilang kepada saya bahwa dia lelah
 Que pensez-vous de cette idée ?|Bagaimana pendapat Anda tentang ide ini?
-J'ai oublié mon portefeuille à la maison|Saya lupa dompet di rumah
 Discutons de ce problème ensemble|Mari bahas masalah ini bersama
 ''',
   ];
 }
 
-// ====================== 2) PROGRESS ======================
+// ====================== 2. PROGRESS ======================
 
-/// Menyimpan bahasa terpilih, materi yang sudah selesai, dan level yang terbuka.
-/// Progress disimpan terpisah untuk tiap bahasa dan tetap ada setelah app ditutup.
 class ProgressStore extends ChangeNotifier {
   ProgressStore._();
+
   static final ProgressStore instance = ProgressStore._();
 
   SharedPreferences? _prefs;
+
   String _language = 'en';
+
   final Map<String, Set<int>> _done = {};
   final Set<String> _unlocked = {};
 
@@ -360,15 +337,23 @@ class ProgressStore extends ChangeNotifier {
 
   Future<void> load() async {
     if (_prefs != null) return;
+
     final prefs = await SharedPreferences.getInstance();
+
     _language = prefs.getString('language') ?? 'en';
+
     _unlocked.addAll(prefs.getStringList('unlocked') ?? const []);
+
     for (final lang in LearningData.languages) {
       for (var lv = 1; lv <= LearningData.levelCount; lv++) {
-        final saved = prefs.getStringList(_key(lang.code, lv)) ?? const [];
-        _done[_key(lang.code, lv)] = saved.map(int.parse).toSet();
+        final saved =
+            prefs.getStringList(_key(lang.code, lv)) ?? const [];
+
+        _done[_key(lang.code, lv)] =
+            saved.map(int.parse).toSet();
       }
     }
+
     _prefs = prefs;
     notifyListeners();
   }
@@ -379,9 +364,12 @@ class ProgressStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---------- Pembacaan progress ----------
-  int total(String lang, int level) => LearningData.items(lang, level).length;
-  int doneCount(String lang, int level) => _done[_key(lang, level)]?.length ?? 0;
+  int total(String lang, int level) =>
+      LearningData.items(lang, level).length;
+
+  int doneCount(String lang, int level) =>
+      _done[_key(lang, level)]?.length ?? 0;
+
   bool isDone(String lang, int level, int index) =>
       _done[_key(lang, level)]?.contains(index) ?? false;
 
@@ -390,29 +378,31 @@ class ProgressStore extends ChangeNotifier {
     return t > 0 && doneCount(lang, level) >= t;
   }
 
-  /// Level 1 selalu terbuka. Level berikutnya terbuka setelah level sebelumnya
-  /// pernah diselesaikan (tidak terkunci lagi walau user membatalkan tanda selesai).
   bool isLevelUnlocked(String lang, int level) =>
       level == 1 || _unlocked.contains(_key(lang, level));
 
   int overallDone(String lang) {
     var n = 0;
+
     for (var lv = 1; lv <= LearningData.levelCount; lv++) {
       n += doneCount(lang, lv);
     }
+
     return n;
   }
 
   int overallTotal(String lang) {
     var n = 0;
+
     for (var lv = 1; lv <= LearningData.levelCount; lv++) {
       n += total(lang, lv);
     }
+
     return n;
   }
 
-  // ---------- Skor terbaik matematika (difficulty 1..3) ----------
-  int bestMath(int difficulty) => _prefs?.getInt('math_best_$difficulty') ?? 0;
+  int bestMath(int difficulty) =>
+      _prefs?.getInt('math_best_$difficulty') ?? 0;
 
   Future<void> saveMathBest(int difficulty, int score) async {
     if (score > bestMath(difficulty)) {
@@ -421,37 +411,42 @@ class ProgressStore extends ChangeNotifier {
     }
   }
 
-  // ---------- Aksi ----------
-  /// Tandai / batalkan materi. Return true jika toggle ini baru saja
-  /// menyelesaikan satu level penuh.
   Future<bool> toggle(String lang, int level, int index) async {
     final key = _key(lang, level);
+
     final set = _done.putIfAbsent(key, () => <int>{});
+
     final wasComplete = isLevelCompleted(lang, level);
 
-    if (!set.remove(index)) set.add(index);
-
-    final nowComplete = isLevelCompleted(lang, level);
-    if (nowComplete && level < LearningData.levelCount) {
-      _unlocked.add(_key(lang, level + 1)); // buka level berikutnya
+    if (!set.remove(index)) {
+      set.add(index);
     }
 
-    await _prefs?.setStringList(key, set.map((e) => '$e').toList());
+    final nowComplete = isLevelCompleted(lang, level);
+
+    if (nowComplete && level < LearningData.levelCount) {
+      _unlocked.add(_key(lang, level + 1));
+    }
+
+    await _prefs?.setStringList(
+        key, set.map((e) => '$e').toList());
+
     await _prefs?.setStringList('unlocked', _unlocked.toList());
+
     notifyListeners();
+
     return !wasComplete && nowComplete;
   }
 }
 
-// ====================== 3) HALAMAN UI ======================
+// ====================== 3. WARNA ======================
 
 const Color kGreen = Color(0xFF58CC02);
 const Color kGreenDark = Color(0xFF388E00);
-const Color kGreenSoft = Color(0x2658CC02); // hijau transparan ~15%
+const Color kGreenSoft = Color(0x2658CC02);
 
-// =====================================================================
-// HALAMAN UTAMA: pilih bahasa + daftar level
-// =====================================================================
+// ====================== 4. HALAMAN UTAMA ======================
+
 class LearningPage extends StatefulWidget {
   const LearningPage({super.key});
 
@@ -461,14 +456,31 @@ class LearningPage extends StatefulWidget {
 
 class _LearningPageState extends State<LearningPage> {
   final _store = ProgressStore.instance;
+
   late final Future<void> _loading = _store.load();
+
+  static const _mathNames = ['Mudah', 'Sedang', 'Sulit'];
+
+  static const _mathDesc = [
+    'Tambah dan kurang sampai 20',
+    'Kali, bagi, tambah, kurang',
+    'Dua operasi sekaligus',
+  ];
+
+  static const _mathIcons = [
+    Icons.add,
+    Icons.close,
+    Icons.functions,
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Materi Pembelajaran',
-            style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Materi Pembelajaran',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: kGreen,
         foregroundColor: Colors.white,
       ),
@@ -478,6 +490,7 @@ class _LearningPageState extends State<LearningPage> {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
+
           return ListenableBuilder(
             listenable: _store,
             builder: (context, _) => _buildBody(context),
@@ -489,17 +502,22 @@ class _LearningPageState extends State<LearningPage> {
 
   Widget _buildBody(BuildContext context) {
     final lang = LearningData.language(_store.language);
+
     final done = _store.overallDone(lang.code);
     final total = _store.overallTotal(lang.code);
+
     final progress = total == 0 ? 0.0 : done / total;
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        // 1) PILIHAN BAHASA
-        const Text('Pilih Bahasa',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        const Text(
+          'Pilih Bahasa',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+
         const SizedBox(height: 8),
+
         Wrap(
           spacing: 8,
           runSpacing: 4,
@@ -512,9 +530,9 @@ class _LearningPageState extends State<LearningPage> {
             );
           }).toList(),
         ),
+
         const SizedBox(height: 16),
 
-        // HEADER + PROGRESS KESELURUHAN
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
@@ -527,114 +545,157 @@ class _LearningPageState extends State<LearningPage> {
               Text(
                 'Ayo Belajar ${lang.name}! ${lang.flag}',
                 style: const TextStyle(
-                    fontSize: 23,
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold),
+                  fontSize: 23,
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
+
               const SizedBox(height: 8),
+
               const Text(
                 'Selesaikan tiap level untuk membuka level berikutnya.',
                 style: TextStyle(color: Colors.white, fontSize: 14),
               ),
+
               const SizedBox(height: 14),
+
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: LinearProgressIndicator(
                   value: progress,
                   minHeight: 10,
                   backgroundColor: Colors.white24,
-                  valueColor: const AlwaysStoppedAnimation(Colors.white),
+                  valueColor:
+                      const AlwaysStoppedAnimation(Colors.white),
                 ),
               ),
+
               const SizedBox(height: 6),
+
               Text(
                 '$done dari $total materi selesai (${(progress * 100).round()}%)',
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                ),
               ),
             ],
           ),
         ),
+
         const SizedBox(height: 20),
 
-        // 2) DAFTAR LEVEL 1-5
-        const Text('Pilih Level',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
-        ...LearningData.levels.map((lv) => _levelCard(context, lang, lv)),
+        const Text(
+          'Pilih Level',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        ),
+
         const SizedBox(height: 12),
 
-        // LATIHAN MATEMATIKA
-        const Text('Latihan Matematika',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+        ...LearningData.levels.map(
+          (lv) => _levelCard(context, lang, lv),
+        ),
+
         const SizedBox(height: 12),
-        ...List.generate(3, (i) => _mathCard(context, i + 1)),
+
+        const Text(
+          'Latihan Matematika',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        ),
+
+        const SizedBox(height: 12),
+
+        ...List.generate(
+          3,
+          (i) => _mathCard(context, i + 1),
+        ),
       ],
     );
   }
 
-  static const _mathNames = ['Mudah', 'Sedang', 'Sulit'];
-  static const _mathDesc = [
-    'Tambah dan kurang sampai 20',
-    'Kali, bagi, tambah, kurang',
-    'Dua operasi sekaligus',
-  ];
-  static const _mathIcons = [Icons.add, Icons.close, Icons.functions];
-
   Widget _mathCard(BuildContext context, int difficulty) {
     final best = _store.bestMath(difficulty);
+
     return Card(
       elevation: 2,
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: ListTile(
         contentPadding: const EdgeInsets.all(14),
         leading: CircleAvatar(
           radius: 26,
           backgroundColor: kGreenSoft,
-          child: Icon(_mathIcons[difficulty - 1], color: kGreen, size: 28),
+          child: Icon(
+            _mathIcons[difficulty - 1],
+            color: kGreen,
+            size: 28,
+          ),
         ),
-        title: Text(_mathNames[difficulty - 1],
-            style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text('${_mathDesc[difficulty - 1]}\nSkor terbaik: $best/10'),
+        title: Text(
+          _mathNames[difficulty - 1],
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text(
+          '${_mathDesc[difficulty - 1]}\nSkor terbaik: $best/10',
+        ),
         isThreeLine: true,
         trailing: const Icon(Icons.arrow_forward_ios, size: 18),
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (_) => MathQuizPage(difficulty: difficulty)),
+            builder: (_) => MathQuizPage(difficulty: difficulty),
+          ),
         ),
       ),
     );
   }
 
-  Widget _levelCard(BuildContext context, LanguageInfo lang, LevelInfo lv) {
+  Widget _levelCard(
+    BuildContext context,
+    LanguageInfo lang,
+    LevelInfo lv,
+  ) {
     final unlocked = _store.isLevelUnlocked(lang.code, lv.number);
     final completed = _store.isLevelCompleted(lang.code, lv.number);
+
     final done = _store.doneCount(lang.code, lv.number);
     final total = _store.total(lang.code, lv.number);
+
     final progress = total == 0 ? 0.0 : done / total;
 
     return Card(
       elevation: unlocked ? 2 : 0,
       color: unlocked ? Colors.white : Colors.grey.shade200,
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () {
           if (!unlocked) {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(
-                content: Text(
-                    'Selesaikan Level ${lv.number - 1} dulu untuk membuka level ini.'),
-              ));
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'Selesaikan Level ${lv.number - 1} dulu untuk membuka level ini.',
+                  ),
+                ),
+              );
             return;
           }
+
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => LevelPage(langCode: lang.code, level: lv.number),
+              builder: (_) => LevelPage(
+                langCode: lang.code,
+                level: lv.number,
+              ),
             ),
           );
         },
@@ -655,46 +716,70 @@ class _LearningPageState extends State<LearningPage> {
                       : unlocked
                           ? lv.icon
                           : Icons.lock,
-                  color: completed || !unlocked ? Colors.white : kGreen,
+                  color:
+                      completed || !unlocked ? Colors.white : kGreen,
                   size: 28,
                 ),
               ),
+
               const SizedBox(width: 14),
+
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Level ${lv.number} · ${lv.title}',
-                        style: const TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 16)),
+                    Text(
+                      'Level ${lv.number} · ${lv.title}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+
                     const SizedBox(height: 2),
+
                     Text(
                       unlocked
                           ? lv.subtitle
                           : 'Selesaikan Level ${lv.number - 1} untuk membuka',
                       style: const TextStyle(color: Colors.black54),
                     ),
+
                     if (unlocked) ...[
                       const SizedBox(height: 8),
+
                       ClipRRect(
                         borderRadius: BorderRadius.circular(6),
                         child: LinearProgressIndicator(
                           value: progress,
                           minHeight: 7,
                           backgroundColor: Colors.grey.shade300,
-                          valueColor: const AlwaysStoppedAnimation(kGreen),
+                          valueColor:
+                              const AlwaysStoppedAnimation(kGreen),
                         ),
                       ),
+
                       const SizedBox(height: 4),
-                      Text('$done/$total materi selesai',
-                          style: const TextStyle(
-                              fontSize: 12, color: Colors.black54)),
+
+                      Text(
+                        '$done/$total materi selesai',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.black54,
+                        ),
+                      ),
                     ],
                   ],
                 ),
               ),
-              Icon(unlocked ? Icons.arrow_forward_ios : Icons.lock_outline,
-                  size: 18, color: Colors.black45),
+
+              Icon(
+                unlocked
+                    ? Icons.arrow_forward_ios
+                    : Icons.lock_outline,
+                size: 18,
+                color: Colors.black45,
+              ),
             ],
           ),
         ),
@@ -703,14 +788,17 @@ class _LearningPageState extends State<LearningPage> {
   }
 }
 
-// =====================================================================
-// HALAMAN MATERI SATU LEVEL: daftar materi + suara + tombol Selesai
-// =====================================================================
+// ====================== 5. HALAMAN MATERI ======================
+
 class LevelPage extends StatefulWidget {
   final String langCode;
   final int level;
 
-  const LevelPage({super.key, required this.langCode, required this.level});
+  const LevelPage({
+    super.key,
+    required this.langCode,
+    required this.level,
+  });
 
   @override
   State<LevelPage> createState() => _LevelPageState();
@@ -718,16 +806,23 @@ class LevelPage extends StatefulWidget {
 
 class _LevelPageState extends State<LevelPage> {
   final _store = ProgressStore.instance;
+
   final FlutterTts _tts = FlutterTts();
+
   final TextEditingController _search = TextEditingController();
 
-  late final LanguageInfo _lang = LearningData.language(widget.langCode);
-  late final LevelInfo _levelInfo = LearningData.levels[widget.level - 1];
+  late final LanguageInfo _lang =
+      LearningData.language(widget.langCode);
+
+  late final LevelInfo _levelInfo =
+      LearningData.levels[widget.level - 1];
+
   late final List<LearningItem> _items =
       LearningData.items(widget.langCode, widget.level);
 
   String _query = '';
-  int? _speakingIndex; // index asli di _items
+
+  int? _speakingIndex;
 
   @override
   void initState() {
@@ -736,22 +831,29 @@ class _LevelPageState extends State<LevelPage> {
   }
 
   Future<void> _setupVoice() async {
-    await _tts.setLanguage(_lang.ttsLocale); // suara ikut bahasa terpilih
+    await _tts.setLanguage(_lang.ttsLocale);
     await _tts.setSpeechRate(0.45);
     await _tts.setPitch(1.0);
     await _tts.setVolume(1.0);
+
     _tts.setCompletionHandler(_resetSpeaking);
     _tts.setErrorHandler((_) => _resetSpeaking());
   }
 
   void _resetSpeaking() {
-    if (mounted) setState(() => _speakingIndex = null);
+    if (mounted) {
+      setState(() => _speakingIndex = null);
+    }
   }
 
   Future<void> _speak(int index) async {
     try {
       await _tts.stop();
+
+      if (!mounted) return;
+
       setState(() => _speakingIndex = index);
+
       await _tts.speak(_items[index].title);
     } catch (_) {
       _resetSpeaking();
@@ -766,31 +868,44 @@ class _LevelPageState extends State<LevelPage> {
   Future<void> _toggleDone(int index) async {
     final justCompleted =
         await _store.toggle(widget.langCode, widget.level, index);
-    if (justCompleted && mounted) _showLevelComplete();
+
+    if (justCompleted && mounted) {
+      _showLevelComplete();
+    }
   }
 
   void _showLevelComplete() {
     final isLast = widget.level >= LearningData.levelCount;
+
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
         title: const Text('🎉 Level Selesai!'),
-        content: Text(isLast
-            ? 'Hebat! Kamu sudah menyelesaikan semua level ${_lang.name}.'
-            : 'Level ${widget.level + 1} sekarang terbuka. Lanjut belajar!'),
+        content: Text(
+          isLast
+              ? 'Hebat! Kamu sudah menyelesaikan semua 3 level ${_lang.name}.'
+              : 'Level ${widget.level + 1} sekarang terbuka. Lanjut belajar!',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Tetap di sini'),
           ),
+
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: kGreen),
+            style: FilledButton.styleFrom(
+              backgroundColor: kGreen,
+            ),
             onPressed: () {
-              Navigator.pop(ctx); // tutup dialog
-              Navigator.pop(context); // kembali ke daftar level
+              Navigator.pop(ctx);
+              Navigator.pop(context);
             },
-            child: Text(isLast ? 'Selesai' : 'Ke daftar level'),
+            child: Text(
+              isLast ? 'Selesai' : 'Ke daftar level',
+            ),
           ),
         ],
       ),
@@ -809,8 +924,10 @@ class _LevelPageState extends State<LevelPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9F5),
       appBar: AppBar(
-        title: Text('Level ${widget.level} · ${_levelInfo.title}',
-            style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(
+          'Level ${widget.level} · ${_levelInfo.title}',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: kGreen,
         foregroundColor: Colors.white,
         elevation: 0,
@@ -833,10 +950,11 @@ class _LevelPageState extends State<LevelPage> {
   Widget _buildBody() {
     final done = _store.doneCount(widget.langCode, widget.level);
     final total = _items.length;
+
     final progress = total == 0 ? 0.0 : done / total;
 
-    // Simpan index asli supaya tanda "selesai" tetap benar saat difilter.
     final q = _query.toLowerCase();
+
     final filtered = <MapEntry<int, LearningItem>>[
       for (var i = 0; i < _items.length; i++)
         if (_items[i].title.toLowerCase().contains(q) ||
@@ -847,7 +965,6 @@ class _LevelPageState extends State<LevelPage> {
 
     return Column(
       children: [
-        // HEADER + PROGRESS LEVEL
         Container(
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
@@ -861,38 +978,57 @@ class _LevelPageState extends State<LevelPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${_lang.flag} ${_lang.name} · ${_levelInfo.subtitle}',
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold)),
+              Text(
+                '${_lang.flag} ${_lang.name} · ${_levelInfo.subtitle}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
               const SizedBox(height: 10),
+
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: LinearProgressIndicator(
                   value: progress,
                   minHeight: 10,
                   backgroundColor: Colors.white24,
-                  valueColor: const AlwaysStoppedAnimation(Colors.white),
+                  valueColor:
+                      const AlwaysStoppedAnimation(Colors.white),
                 ),
               ),
+
               const SizedBox(height: 6),
-              Text('$done dari $total materi selesai',
-                  style: const TextStyle(color: Colors.white, fontSize: 13)),
+
+              Text(
+                '$done dari $total materi selesai',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                ),
+              ),
+
               const SizedBox(height: 4),
+
               const Row(
                 children: [
                   Icon(Icons.volume_up, color: Colors.white, size: 18),
                   SizedBox(width: 7),
-                  Text('Ketuk speaker untuk mendengarkan',
-                      style: TextStyle(color: Colors.white, fontSize: 13)),
+                  Text(
+                    'Ketuk speaker untuk mendengarkan',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                    ),
+                  ),
                 ],
               ),
             ],
           ),
         ),
 
-        // PENCARIAN
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: TextField(
@@ -920,16 +1056,21 @@ class _LevelPageState extends State<LevelPage> {
           ),
         ),
 
-        // DAFTAR MATERI
         Expanded(
           child: filtered.isEmpty
-              ? const Center(child: Text('Tidak ada materi ditemukan'))
+              ? const Center(
+                  child: Text('Tidak ada materi ditemukan'),
+                )
               : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
                   itemCount: filtered.length,
                   itemBuilder: (context, i) {
                     final index = filtered[i].key;
-                    return _itemCard(index, filtered[i].value);
+
+                    return _itemCard(
+                      index,
+                      filtered[i].value,
+                    );
                   },
                 ),
         ),
@@ -938,7 +1079,9 @@ class _LevelPageState extends State<LevelPage> {
   }
 
   Widget _itemCard(int index, LearningItem item) {
-    final isDone = _store.isDone(widget.langCode, widget.level, index);
+    final isDone =
+        _store.isDone(widget.langCode, widget.level, index);
+
     final speaking = _speakingIndex == index;
 
     return Container(
@@ -961,46 +1104,64 @@ class _LevelPageState extends State<LevelPage> {
       child: Column(
         children: [
           ListTile(
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 15, vertical: 7),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 15,
+              vertical: 7,
+            ),
             leading: CircleAvatar(
               backgroundColor: isDone ? kGreen : kGreenSoft,
               child: isDone
                   ? const Icon(Icons.check, color: Colors.white)
-                  : Text('${index + 1}',
+                  : Text(
+                      '${index + 1}',
                       style: const TextStyle(
-                          color: kGreenDark, fontWeight: FontWeight.bold)),
+                        color: kGreenDark,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
             ),
-            title: Text(item.title,
-                style:
-                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            title: Text(
+              item.title,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
+            ),
             subtitle: Padding(
               padding: const EdgeInsets.only(top: 5),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (item.reading != null)
-                    Text(item.reading!,
-                        style: const TextStyle(
-                            fontStyle: FontStyle.italic,
-                            color: kGreenDark)),
-                  Text(item.meaning,
-                      style: const TextStyle(color: Colors.black54)),
+                    Text(
+                      item.reading!,
+                      style: const TextStyle(
+                        fontStyle: FontStyle.italic,
+                        color: kGreenDark,
+                      ),
+                    ),
+
+                  Text(
+                    item.meaning,
+                    style: const TextStyle(color: Colors.black54),
+                  ),
                 ],
               ),
             ),
             trailing: IconButton(
               tooltip: speaking ? 'Hentikan' : 'Dengarkan',
-              onPressed: () => speaking ? _stop() : _speak(index),
+              onPressed: () =>
+                  speaking ? _stop() : _speak(index),
               icon: Icon(
-                speaking ? Icons.stop_circle : Icons.volume_up_rounded,
+                speaking
+                    ? Icons.stop_circle
+                    : Icons.volume_up_rounded,
                 color: kGreen,
                 size: 29,
               ),
             ),
           ),
 
-          // 3) TOMBOL SELESAI / SUDAH DIPELAJARI
           Padding(
             padding: const EdgeInsets.fromLTRB(15, 0, 15, 10),
             child: Align(
@@ -1008,7 +1169,10 @@ class _LevelPageState extends State<LevelPage> {
               child: isDone
                   ? OutlinedButton.icon(
                       onPressed: () => _toggleDone(index),
-                      icon: const Icon(Icons.check_circle, size: 18),
+                      icon: const Icon(
+                        Icons.check_circle,
+                        size: 18,
+                      ),
                       label: const Text('Sudah dipelajari'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: kGreenDark,
@@ -1019,7 +1183,9 @@ class _LevelPageState extends State<LevelPage> {
                       onPressed: () => _toggleDone(index),
                       icon: const Icon(Icons.done, size: 18),
                       label: const Text('Selesai'),
-                      style: FilledButton.styleFrom(backgroundColor: kGreen),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: kGreen,
+                      ),
                     ),
             ),
           ),
@@ -1029,91 +1195,139 @@ class _LevelPageState extends State<LevelPage> {
   }
 }
 
-
-// ====================== 4) LATIHAN MATEMATIKA ======================
+// ====================== 6. LATIHAN MATEMATIKA ======================
 
 class MathQuestion {
   final String text;
   final int answer;
   final List<int> options;
+
   const MathQuestion(this.text, this.answer, this.options);
 }
 
 class MathGenerator {
   static final Random _rnd = Random();
 
-  static int _between(int min, int max) => min + _rnd.nextInt(max - min + 1);
+  static int _between(int min, int max) =>
+      min + _rnd.nextInt(max - min + 1);
 
-  /// difficulty: 1 = mudah, 2 = sedang, 3 = sulit
   static MathQuestion generate(int difficulty) {
     String text;
     int answer;
 
     if (difficulty == 1) {
-      // tambah / kurang sampai 20
       final a = _between(1, 20);
       final b = _between(1, 20);
+
       if (_rnd.nextBool()) {
         text = '$a + $b';
         answer = a + b;
       } else {
-        final big = max(a, b), small = min(a, b);
+        final big = max(a, b);
+        final small = min(a, b);
+
         text = '$big − $small';
         answer = big - small;
       }
     } else if (difficulty == 2) {
       switch (_rnd.nextInt(4)) {
         case 0:
-          final a = _between(2, 10), b = _between(2, 10);
+          final a = _between(2, 10);
+          final b = _between(2, 10);
+
           text = '$a × $b';
           answer = a * b;
+          break;
+
         case 1:
-          final b = _between(2, 10), q = _between(2, 10);
+          final b = _between(2, 10);
+          final q = _between(2, 10);
+
           text = '${b * q} ÷ $b';
           answer = q;
+          break;
+
         case 2:
-          final a = _between(10, 99), b = _between(10, 99);
+          final a = _between(10, 99);
+          final b = _between(10, 99);
+
           text = '$a + $b';
           answer = a + b;
+          break;
+
         default:
-          final a = _between(10, 99), b = _between(10, 99);
-          final big = max(a, b), small = min(a, b);
+          final a = _between(10, 99);
+          final b = _between(10, 99);
+
+          final big = max(a, b);
+          final small = min(a, b);
+
           text = '$big − $small';
           answer = big - small;
+          break;
       }
     } else {
       switch (_rnd.nextInt(3)) {
         case 0:
-          final a = _between(5, 50), b = _between(2, 12), c = _between(2, 12);
+          final a = _between(5, 50);
+          final b = _between(2, 12);
+          final c = _between(2, 12);
+
           text = '$a + $b × $c';
           answer = a + b * c;
+          break;
+
         case 1:
-          final a = _between(2, 20), b = _between(2, 20), c = _between(2, 10);
+          final a = _between(2, 20);
+          final b = _between(2, 20);
+          final c = _between(2, 10);
+
           text = '($a + $b) × $c';
           answer = (a + b) * c;
+          break;
+
         default:
-          final a = _between(5, 15), b = _between(5, 15);
+          final a = _between(5, 15);
+          final b = _between(5, 15);
           final c = _between(1, a * b - 1);
+
           text = '$a × $b − $c';
           answer = a * b - c;
+          break;
       }
     }
-    return MathQuestion(text, answer, _options(answer));
+
+    return MathQuestion(
+      text,
+      answer,
+      _options(answer),
+    );
   }
 
   static List<int> _options(int answer) {
     final opts = <int>{answer};
+
     while (opts.length < 4) {
       final c = answer + _between(-6, 6);
-      if (c >= 0) opts.add(c);
+
+      if (c >= 0) {
+        opts.add(c);
+      }
     }
+
     return opts.toList()..shuffle(_rnd);
   }
 }
 
+// ====================== 7. HALAMAN KUIS ======================
+
 class MathQuizPage extends StatefulWidget {
-  final int difficulty; // 1..3
-  const MathQuizPage({super.key, required this.difficulty});
+  final int difficulty;
+
+  const MathQuizPage({
+    super.key,
+    required this.difficulty,
+  });
 
   @override
   State<MathQuizPage> createState() => _MathQuizPageState();
@@ -1121,13 +1335,21 @@ class MathQuizPage extends StatefulWidget {
 
 class _MathQuizPageState extends State<MathQuizPage> {
   static const int totalQuestions = 10;
-  static const _names = ['Mudah', 'Sedang', 'Sulit'];
+
+  static const _names = [
+    'Mudah',
+    'Sedang',
+    'Sulit',
+  ];
 
   final _store = ProgressStore.instance;
+
   late List<MathQuestion> _questions;
+
   int _index = 0;
   int _score = 0;
   int? _selected;
+
   bool _finished = false;
 
   @override
@@ -1139,11 +1361,17 @@ class _MathQuizPageState extends State<MathQuizPage> {
   void _start() {
     final seen = <String>{};
     final list = <MathQuestion>[];
+
     while (list.length < totalQuestions) {
       final q = MathGenerator.generate(widget.difficulty);
-      if (seen.add(q.text)) list.add(q); // tanpa soal yang sama
+
+      if (seen.add(q.text)) {
+        list.add(q);
+      }
     }
+
     _questions = list;
+
     _index = 0;
     _score = 0;
     _selected = null;
@@ -1151,16 +1379,21 @@ class _MathQuizPageState extends State<MathQuizPage> {
   }
 
   void _answer(int value) {
-    if (_selected != null) return; // sudah dijawab
+    if (_selected != null) return;
+
     setState(() {
       _selected = value;
-      if (value == _questions[_index].answer) _score++;
+
+      if (value == _questions[_index].answer) {
+        _score++;
+      }
     });
   }
 
   void _next() {
     if (_index == totalQuestions - 1) {
       _store.saveMathBest(widget.difficulty, _score);
+
       setState(() => _finished = true);
     } else {
       setState(() {
@@ -1175,8 +1408,10 @@ class _MathQuizPageState extends State<MathQuizPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9F5),
       appBar: AppBar(
-        title: Text('Matematika · ${_names[widget.difficulty - 1]}',
-            style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(
+          'Matematika · ${_names[widget.difficulty - 1]}',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: kGreen,
         foregroundColor: Colors.white,
       ),
@@ -1186,6 +1421,7 @@ class _MathQuizPageState extends State<MathQuizPage> {
 
   Widget _buildQuestion() {
     final q = _questions[_index];
+
     final answered = _selected != null;
     final correct = _selected == q.answer;
 
@@ -1195,14 +1431,23 @@ class _MathQuizPageState extends State<MathQuizPage> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Soal ${_index + 1} dari $totalQuestions',
-                style: const TextStyle(fontWeight: FontWeight.bold)),
-            Text('Skor: $_score',
-                style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kGreenDark)),
+            Text(
+              'Soal ${_index + 1} dari $totalQuestions',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+
+            Text(
+              'Skor: $_score',
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                color: kGreenDark,
+              ),
+            ),
           ],
         ),
+
         const SizedBox(height: 8),
+
         ClipRRect(
           borderRadius: BorderRadius.circular(8),
           child: LinearProgressIndicator(
@@ -1212,7 +1457,9 @@ class _MathQuizPageState extends State<MathQuizPage> {
             valueColor: const AlwaysStoppedAnimation(kGreen),
           ),
         ),
+
         const SizedBox(height: 24),
+
         Container(
           padding: const EdgeInsets.symmetric(vertical: 36),
           decoration: BoxDecoration(
@@ -1220,18 +1467,24 @@ class _MathQuizPageState extends State<MathQuizPage> {
             borderRadius: BorderRadius.circular(20),
           ),
           child: Center(
-            child: Text('${q.text} = ?',
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 34,
-                    fontWeight: FontWeight.bold)),
+            child: Text(
+              '${q.text} = ?',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 34,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ),
+
         const SizedBox(height: 24),
+
         ...q.options.map((opt) {
           Color bg = Colors.white;
           Color border = Colors.grey.shade300;
           Color fg = Colors.black87;
+
           if (answered) {
             if (opt == q.answer) {
               bg = kGreenSoft;
@@ -1243,6 +1496,7 @@ class _MathQuizPageState extends State<MathQuizPage> {
               fg = const Color(0xFFC62828);
             }
           }
+
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: OutlinedButton(
@@ -1253,18 +1507,27 @@ class _MathQuizPageState extends State<MathQuizPage> {
                 side: BorderSide(color: border, width: 2),
                 minimumSize: const Size.fromHeight(58),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
-              child: Text('$opt',
-                  style: const TextStyle(
-                      fontSize: 20, fontWeight: FontWeight.bold)),
+              child: Text(
+                '$opt',
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           );
         }),
+
         if (answered) ...[
           const SizedBox(height: 4),
+
           Text(
-            correct ? 'Benar! 🎉' : 'Salah. Jawaban yang benar: ${q.answer}',
+            correct
+                ? 'Benar! 🎉'
+                : 'Salah. Jawaban yang benar: ${q.answer}',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 16,
@@ -1272,7 +1535,9 @@ class _MathQuizPageState extends State<MathQuizPage> {
               color: correct ? kGreenDark : const Color(0xFFC62828),
             ),
           ),
+
           const SizedBox(height: 12),
+
           FilledButton(
             onPressed: _next,
             style: FilledButton.styleFrom(
@@ -1280,7 +1545,10 @@ class _MathQuizPageState extends State<MathQuizPage> {
               minimumSize: const Size.fromHeight(52),
             ),
             child: Text(
-                _index == totalQuestions - 1 ? 'Lihat hasil' : 'Soal berikutnya'),
+              _index == totalQuestions - 1
+                  ? 'Lihat hasil'
+                  : 'Soal berikutnya',
+            ),
           ),
         ],
       ],
@@ -1289,6 +1557,7 @@ class _MathQuizPageState extends State<MathQuizPage> {
 
   Widget _buildResult() {
     final best = _store.bestMath(widget.difficulty);
+
     final msg = _score == totalQuestions
         ? 'Sempurna! 🏆'
         : _score >= 7
@@ -1303,18 +1572,35 @@ class _MathQuizPageState extends State<MathQuizPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(msg,
-                textAlign: TextAlign.center,
-                style:
-                    const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+            Text(
+              msg,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
             const SizedBox(height: 16),
-            Text('$_score / $totalQuestions',
-                style: const TextStyle(
-                    fontSize: 56, fontWeight: FontWeight.bold, color: kGreen)),
+
+            Text(
+              '$_score / $totalQuestions',
+              style: const TextStyle(
+                fontSize: 56,
+                fontWeight: FontWeight.bold,
+                color: kGreen,
+              ),
+            ),
+
             const SizedBox(height: 8),
-            Text('Skor terbaik: $best/$totalQuestions',
-                style: const TextStyle(color: Colors.black54)),
+
+            Text(
+              'Skor terbaik: $best/$totalQuestions',
+              style: const TextStyle(color: Colors.black54),
+            ),
+
             const SizedBox(height: 28),
+
             FilledButton.icon(
               onPressed: () => setState(_start),
               icon: const Icon(Icons.refresh),
@@ -1324,11 +1610,14 @@ class _MathQuizPageState extends State<MathQuizPage> {
                 minimumSize: const Size.fromHeight(52),
               ),
             ),
+
             const SizedBox(height: 10),
+
             OutlinedButton(
               onPressed: () => Navigator.pop(context),
               style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52)),
+                minimumSize: const Size.fromHeight(52),
+              ),
               child: const Text('Kembali'),
             ),
           ],
