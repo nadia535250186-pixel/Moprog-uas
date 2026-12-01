@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'pages/learning_page.dart';
-
 import 'firebase_options.dart';
 import 'pages/splash_page.dart';
+import 'pages/learning_page.dart';
+import 'package:provider/provider.dart';
+import 'providers/quiz_provider.dart';
+import 'pages/quiz/quiz_menu_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
