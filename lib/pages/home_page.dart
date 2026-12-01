@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'learning_material_page.dart';
+import 'learning_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -18,11 +18,20 @@ class _HomePageState extends State<HomePage> {
     'French': '🇫🇷',
   };
 
+  final Map<String, String> languageCodes = {
+    'English': 'en',
+    'Japanese': 'ja',
+    'Korean': 'ko',
+    'French': 'fr',
+  };
+
   void openLearning() {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => LearningPage(),
+        builder: (context) => LearningPage(
+          initialLanguageCode: languageCodes[selectedLanguage] ?? 'en',
+        ),
       ),
     );
   }
@@ -106,9 +115,7 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 30),
-
               const Text(
                 'Bahasa yang Ingin Dipelajari',
                 style: TextStyle(
@@ -117,9 +124,7 @@ class _HomePageState extends State<HomePage> {
                   color: Color(0xFF263A20),
                 ),
               ),
-
               const SizedBox(height: 15),
-
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
@@ -182,9 +187,7 @@ class _HomePageState extends State<HomePage> {
                   ],
                 ),
               ),
-
               const SizedBox(height: 30),
-
               const Text(
                 'Progress Belajar',
                 style: TextStyle(
@@ -193,9 +196,7 @@ class _HomePageState extends State<HomePage> {
                   color: Color(0xFF263A20),
                 ),
               ),
-
               const SizedBox(height: 15),
-
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
@@ -245,9 +246,7 @@ class _HomePageState extends State<HomePage> {
                   ],
                 ),
               ),
-
               const SizedBox(height: 30),
-
               const Text(
                 'Level Pembelajaran',
                 style: TextStyle(
@@ -256,9 +255,7 @@ class _HomePageState extends State<HomePage> {
                   color: Color(0xFF263A20),
                 ),
               ),
-
               const SizedBox(height: 15),
-
               ...levels.map((level) {
                 return InkWell(
                   onTap: openLearning,
@@ -316,9 +313,7 @@ class _HomePageState extends State<HomePage> {
                   ),
                 );
               }),
-
               const SizedBox(height: 15),
-
               SizedBox(
                 width: double.infinity,
                 height: 52,

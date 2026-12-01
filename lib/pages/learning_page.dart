@@ -448,7 +448,12 @@ const Color kGreenSoft = Color(0x2658CC02);
 // ====================== 4. HALAMAN UTAMA ======================
 
 class LearningPage extends StatefulWidget {
-  const LearningPage({super.key});
+  final String? initialLanguageCode;
+
+  const LearningPage({
+    super.key,
+    this.initialLanguageCode,
+  });
 
   @override
   State<LearningPage> createState() => _LearningPageState();
@@ -457,7 +462,17 @@ class LearningPage extends StatefulWidget {
 class _LearningPageState extends State<LearningPage> {
   final _store = ProgressStore.instance;
 
-  late final Future<void> _loading = _store.load();
+  late final Future<void> _loading = _initialize();
+
+Future<void> _initialize() async {
+  await _store.load();
+
+  final code = widget.initialLanguageCode;
+
+  if (code != null) {
+    await _store.setLanguage(code);
+  }
+}
 
   static const _mathNames = ['Mudah', 'Sedang', 'Sulit'];
 
