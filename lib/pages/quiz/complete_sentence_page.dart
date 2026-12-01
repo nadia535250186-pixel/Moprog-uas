@@ -30,7 +30,8 @@ class _CompleteSentencePageState extends State<CompleteSentencePage> {
   
   Future<void> loadQuestions() async {
     try {
-      final data = await QuizService().getQuestions('complete_sentence');
+      final language = context.read<QuizProvider>().selectedLanguage;
+      final data = await QuizService().getQuestions('complete_sentence', language);
 
       print('Jumlah soal: ${data.length}');
       print(data);
