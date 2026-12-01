@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-
 import 'firebase_options.dart';
 import 'pages/splash_page.dart';
-
+import 'package:provider/provider.dart';
+import 'providers/quiz_provider.dart';
+import 'pages/quiz/quiz_menu_page.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -11,7 +12,12 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => QuizProvider(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -27,7 +33,7 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xFFF7FFF5),
       ),
-      home: const SplashPage(),
+      home: const QuizMenuPage(),
     );
   }
 }
