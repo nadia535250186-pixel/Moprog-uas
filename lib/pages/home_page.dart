@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 import 'learning_material_page.dart';
-import 'profile_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -31,15 +27,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  void openProfile() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const ProfilePage(),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final levels = [
@@ -60,8 +47,6 @@ class _HomePageState extends State<HomePage> {
       },
     ];
 
-    final user = FirebaseAuth.instance.currentUser;
-
     return Scaffold(
       backgroundColor: const Color(0xFFF7FFF0),
       body: SafeArea(
@@ -70,55 +55,30 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header: Nama pengguna, XP, dan ikon profil
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Expanded(
-                    child: StreamBuilder<
-                        DocumentSnapshot<Map<String, dynamic>>>(
-                      stream: user == null
-                          ? null
-                          : FirebaseFirestore.instance
-                              .collection('users')
-                              .doc(user.uid)
-                              .snapshots(),
-                      builder: (context, snapshot) {
-                        final data = snapshot.data?.data();
-
-                        final fullName = data?['fullName'] ??
-                            user?.displayName ??
-                            'Learner';
-
-                        final firstName =
-                            fullName.toString().trim().split(' ').first;
-
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Halo, $firstName! 👋',
-                              style: const TextStyle(
-                                fontSize: 23,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF263A20),
-                              ),
-                            ),
-                            const SizedBox(height: 5),
-                            const Text(
-                              'Siap belajar bahasa hari ini?',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: Colors.grey,
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
+                  const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Halo, Learner! 👋',
+                        style: TextStyle(
+                          fontSize: 23,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF263A20),
+                        ),
+                      ),
+                      SizedBox(height: 5),
+                      Text(
+                        'Siap belajar bahasa hari ini?',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ],
                   ),
-
-                  // XP
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -143,19 +103,6 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ],
                     ),
-                  ),
-
-                  const SizedBox(width: 5),
-
-                  // Tombol profil
-                  IconButton(
-                    onPressed: openProfile,
-                    icon: const Icon(
-                      Icons.account_circle,
-                      size: 38,
-                      color: Color(0xFF58CC02),
-                    ),
-                    tooltip: 'My Profile',
                   ),
                 ],
               ),
@@ -264,9 +211,7 @@ class _HomePageState extends State<HomePage> {
                       children: [
                         Text(
                           'Perkembangan Belajarmu',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         Text(
                           '0%',
