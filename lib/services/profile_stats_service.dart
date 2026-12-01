@@ -66,4 +66,32 @@ class ProfileStatsService {
       });
     });
   }
+
+  // Mengambil statistik belajar pengguna
+  Future<Map<String, dynamic>> getLearningStats() async {
+    final user = _auth.currentUser;
+
+    if (user == null) {
+      throw Exception('User belum login');
+    }
+
+    final snapshot = await _firestore
+        .collection('users')
+        .doc(user.uid)
+        .get();
+
+    if (!snapshot.exists) {
+      throw Exception('Data pengguna tidak ditemukan');
+    }
+
+    final data = snapshot.data() ?? {};
+
+    return {
+      'xp': (data['xp'] as num?)?.toInt() ?? 0,
+      'completedLessons':
+          (data['completedLessons'] as num?)?.toInt() ?? 0,
+      'learningStreak':
+          (data['learningStreak'] as num?)?.toInt() ?? 0,
+    };
+  }
 }
