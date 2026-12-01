@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'learning_material_page.dart';
 import 'profile_page.dart';
+import 'quiz/quiz_menu_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -39,6 +40,15 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
+
+  void openQuiz() {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const QuizMenuPage(),
+    ),
+  );
+}
 
   @override
   Widget build(BuildContext context) {
@@ -407,6 +417,16 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
               ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton.icon(
+                  onPressed: openQuiz,
+                  icon: const Icon(Icons.quiz),
+                  label: const Text('Latihan/Quiz',  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                ),
+              )
             ],
           ),
         ),

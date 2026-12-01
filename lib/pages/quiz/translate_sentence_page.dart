@@ -31,7 +31,8 @@ class _TranslateSentencePageState extends State<TranslateSentencePage> {
 
   Future<void> loadQuestions() async {
     try {
-      final data = await QuizService().getQuestions('translate_sentence');
+      final language = context.read<QuizProvider>().selectedLanguage;
+      final data = await QuizService().getQuestions('translate_sentence', language);
 
       print('Jumlah soal: ${data.length}');
       print(data);
