@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import 'learning_material_page.dart';
+import 'learning_page.dart';
 import 'profile_page.dart';
 import 'quiz/quiz_menu_page.dart';
 
@@ -23,11 +23,20 @@ class _HomePageState extends State<HomePage> {
     'French': '🇫🇷',
   };
 
+  final Map<String, String> languageCodes = {
+    'English': 'en',
+    'Japanese': 'ja',
+    'Korean': 'ko',
+    'French': 'fr',
+  };
+
   void openLearning() {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => LearningPage(),
+        builder: (context) => LearningPage(
+          initialLanguageCode: languageCodes[selectedLanguage] ?? 'en',
+        ),
       ),
     );
   }
@@ -42,13 +51,13 @@ class _HomePageState extends State<HomePage> {
   }
 
   void openQuiz() {
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => const QuizMenuPage(),
-    ),
-  );
-}
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const QuizMenuPage(),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +89,6 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header: Nama pengguna, XP, dan Profile
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -127,8 +135,6 @@ class _HomePageState extends State<HomePage> {
                       },
                     ),
                   ),
-
-                  // Total XP
                   StreamBuilder<
                       DocumentSnapshot<Map<String, dynamic>>>(
                     stream: user == null
@@ -168,10 +174,7 @@ class _HomePageState extends State<HomePage> {
                       );
                     },
                   ),
-
                   const SizedBox(width: 5),
-
-                  // Tombol Profile
                   IconButton(
                     onPressed: openProfile,
                     icon: const Icon(
@@ -183,9 +186,7 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 30),
-
               const Text(
                 'Bahasa yang Ingin Dipelajari',
                 style: TextStyle(
@@ -194,9 +195,7 @@ class _HomePageState extends State<HomePage> {
                   color: Color(0xFF263A20),
                 ),
               ),
-
               const SizedBox(height: 15),
-
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
@@ -259,9 +258,7 @@ class _HomePageState extends State<HomePage> {
                   ],
                 ),
               ),
-
               const SizedBox(height: 30),
-
               const Text(
                 'Progress Belajar',
                 style: TextStyle(
@@ -270,9 +267,7 @@ class _HomePageState extends State<HomePage> {
                   color: Color(0xFF263A20),
                 ),
               ),
-
               const SizedBox(height: 15),
-
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
@@ -322,9 +317,7 @@ class _HomePageState extends State<HomePage> {
                   ],
                 ),
               ),
-
               const SizedBox(height: 30),
-
               const Text(
                 'Level Pembelajaran',
                 style: TextStyle(
@@ -333,9 +326,7 @@ class _HomePageState extends State<HomePage> {
                   color: Color(0xFF263A20),
                 ),
               ),
-
               const SizedBox(height: 15),
-
               ...levels.map((level) {
                 return InkWell(
                   onTap: openLearning,
@@ -393,9 +384,7 @@ class _HomePageState extends State<HomePage> {
                   ),
                 );
               }),
-
               const SizedBox(height: 15),
-
               SizedBox(
                 width: double.infinity,
                 height: 52,
@@ -424,9 +413,15 @@ class _HomePageState extends State<HomePage> {
                 child: ElevatedButton.icon(
                   onPressed: openQuiz,
                   icon: const Icon(Icons.quiz),
-                  label: const Text('Latihan/Quiz',  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  label: const Text(
+                    'Latihan/Quiz',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-              )
+              ),
             ],
           ),
         ),
