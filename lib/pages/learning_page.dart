@@ -1,4 +1,6 @@
-
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../services/profile_stats_service.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -824,6 +826,9 @@ class _LevelPageState extends State<LevelPage> {
 
   final FlutterTts _tts = FlutterTts();
 
+
+final ProfileStatsService _statsService = ProfileStatsService();
+
   final TextEditingController _search = TextEditingController();
 
   late final LanguageInfo _lang =
@@ -880,14 +885,43 @@ class _LevelPageState extends State<LevelPage> {
     _resetSpeaking();
   }
 
-  Future<void> _toggleDone(int index) async {
-    final justCompleted =
-        await _store.toggle(widget.langCode, widget.level, index);
 
-    if (justCompleted && mounted) {
+Future<void> _toggleDone(int index) async {
+  final alreadyDone =
+      _store.isDone(widget.langCode, widget.level, index);
+
+  if (alreadyDone) return;
+
+  try {
+    await _statsService.completeLesson(earnedXp: 10);
+
+    final justCompleted = await _store.toggle(
+      widget.langCode,
+      widget.level,
+      index,
+    );
+
+    if (!mounted) return;
+
+    if (justCompleted) {
       _showLevelComplete();
     }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Materi selesai! Kamu mendapat 10 XP.'),
+      ),
+    );
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Gagal menyelesaikan materi: $e'),
+      ),
+    );
   }
+}
 
   void _showLevelComplete() {
     final isLast = widget.level >= LearningData.levelCount;
@@ -1092,6 +1126,8 @@ class _LevelPageState extends State<LevelPage> {
       ],
     );
   }
+
+
 
   Widget _itemCard(int index, LearningItem item) {
     final isDone =
