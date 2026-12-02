@@ -38,7 +38,8 @@ class _WordMeaningPageState extends State<WordMeaningPage> {
 
   Future<void> loadQuestions() async {
     try {
-      final data = await QuizService().getQuestions('word_meaning');
+      final language = context.read<QuizProvider>().selectedLanguage;
+      final data = await QuizService().getQuestions('word_meaning', language);
 
       print('Jumlah soal: ${data.length}');
       print(data);

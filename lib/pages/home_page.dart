@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'learning_page.dart';
+import 'profile_page.dart';
+import 'quiz/quiz_menu_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -36,6 +41,24 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  void openProfile() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const ProfilePage(),
+      ),
+    );
+  }
+
+  void openQuiz() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const QuizMenuPage(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final levels = [
@@ -56,6 +79,8 @@ class _HomePageState extends State<HomePage> {
       },
     ];
 
+    final user = FirebaseAuth.instance.currentUser;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF7FFF0),
       body: SafeArea(
@@ -67,51 +92,97 @@ class _HomePageState extends State<HomePage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Halo, Learner! 👋',
-                        style: TextStyle(
-                          fontSize: 23,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF263A20),
-                        ),
-                      ),
-                      SizedBox(height: 5),
-                      Text(
-                        'Siap belajar bahasa hari ini?',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey,
-                        ),
-                      ),
-                    ],
+                  Expanded(
+                    child: StreamBuilder<
+                        DocumentSnapshot<Map<String, dynamic>>>(
+                      stream: user == null
+                          ? null
+                          : FirebaseFirestore.instance
+                              .collection('users')
+                              .doc(user.uid)
+                              .snapshots(),
+                      builder: (context, snapshot) {
+                        final data = snapshot.data?.data();
+
+                        final fullName = data?['fullName'] ??
+                            user?.displayName ??
+                            'Learner';
+
+                        final firstName =
+                            fullName.toString().trim().split(' ').first;
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Halo, $firstName! 👋',
+                              style: const TextStyle(
+                                fontSize: 23,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF263A20),
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            const Text(
+                              'Siap belajar bahasa hari ini?',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 9,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFF0D5),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(
-                          Icons.local_fire_department,
-                          color: Colors.orange,
+                  StreamBuilder<
+                      DocumentSnapshot<Map<String, dynamic>>>(
+                    stream: user == null
+                        ? null
+                        : FirebaseFirestore.instance
+                            .collection('users')
+                            .doc(user.uid)
+                            .snapshots(),
+                    builder: (context, snapshot) {
+                      final data = snapshot.data?.data();
+                      final xp = (data?['xp'] as num?)?.toInt() ?? 0;
+
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 9,
                         ),
-                        SizedBox(width: 5),
-                        Text(
-                          '0 XP',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFF0D5),
+                          borderRadius: BorderRadius.circular(20),
                         ),
-                      ],
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.local_fire_department,
+                              color: Colors.orange,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              '$xp XP',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 5),
+                  IconButton(
+                    onPressed: openProfile,
+                    icon: const Icon(
+                      Icons.account_circle,
+                      size: 38,
+                      color: Color(0xFF58CC02),
                     ),
+                    tooltip: 'My Profile',
                   ),
                 ],
               ),
@@ -328,6 +399,22 @@ class _HomePageState extends State<HomePage> {
                   ),
                   child: const Text(
                     'Mulai Belajar',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton.icon(
+                  onPressed: openQuiz,
+                  icon: const Icon(Icons.quiz),
+                  label: const Text(
+                    'Latihan/Quiz',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,

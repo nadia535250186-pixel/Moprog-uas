@@ -31,7 +31,8 @@ class _MultipleChoicePageState extends State<MultipleChoicePage> {
 
   Future<void> loadQuestions() async {
     try {
-      final data = await QuizService().getQuestions('multiple_choice');
+      final language = context.read<QuizProvider>().selectedLanguage;
+      final data = await QuizService().getQuestions('multiple_choice', language);
 
       print('Jumlah soal: ${data.length}');
       print(data);

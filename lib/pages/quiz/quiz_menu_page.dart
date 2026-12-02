@@ -3,6 +3,8 @@ import 'complete_sentence_page.dart';
 import 'multiple_choice_page.dart';
 import 'translate_sentence_page.dart';
 import 'word_meaning_page.dart';
+import 'package:provider/provider.dart';
+import '../../providers/quiz_provider.dart';
 
 class QuizMenuPage extends StatefulWidget{
   const QuizMenuPage({super.key});
@@ -14,19 +16,20 @@ class QuizMenuPage extends StatefulWidget{
 }
 
 class QuizMenuPageState extends State<QuizMenuPage> {
-    Future<void> openQuiz(Widget page) async {
-      await Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => page),
-      );
-    }
+  Future<void> openQuiz(Widget page) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => page),
+    );
+  }
 
-    void returnResult() {
-      Navigator.pop(context);
-    }
+  void returnResult() {
+    Navigator.pop(context);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final quizProvider = context.watch<QuizProvider>();
     return Scaffold(
       appBar: AppBar(
         title: const Text('Latihan/Quiz'),
@@ -41,7 +44,33 @@ class QuizMenuPageState extends State<QuizMenuPage> {
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const Text(
+              'Pilih Bahasa latihan', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 15),
+            DropdownButtonFormField<String>(
+              value: quizProvider.selectedLanguage,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                contentPadding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+              ),
+              items: const [
+                DropdownMenuItem(value: 'en', child: Text('English')),
+                DropdownMenuItem(value: 'jp', child: Text('Jepang')),
+                DropdownMenuItem(value: 'kr', child: Text('Korea')),
+                DropdownMenuItem(value: 'fr', child: Text('Prancis')),
+              ],
+              onChanged: (value) {
+                if(value != null) {
+                  context.read<QuizProvider>().setLanguage(value);
+                };
+              },
+            ),
+            const SizedBox(height: 20),
+            const Text('Mulai Quiz', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 15),
             buildMenu('Pilihan Ganda', const MultipleChoicePage()),
             buildMenu('Tebak Arti Kata', const WordMeaningPage()),
             buildMenu('Melengkapi Kalimat', const CompleteSentencePage()),

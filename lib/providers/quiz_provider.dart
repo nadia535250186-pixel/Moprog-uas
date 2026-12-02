@@ -4,6 +4,13 @@ class QuizProvider extends ChangeNotifier {
   int totalCorrect = 0;
   int totalWrong = 0;
   int totalQuestions = 0;
+  
+  String selectedLanguage = 'en';
+
+  void setLanguage(String language) {
+    selectedLanguage = language;
+    notifyListeners();
+  }
 
   void addResult(int correct, int wrong, int total) {
     totalCorrect += correct;
